@@ -11,7 +11,7 @@
     "check:api": "bun check --no-script -p packages/api"
   },
   "devDependencies": {
-    "@tauri-apps/api": "^3.0.0-alpha.3",
+    "@tauri-apps/api": "^3.0.0-alpha.4",
     "@types/bun": "^1.4.5",
     "typescript": "^7.0.2"
   }

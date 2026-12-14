@@ -47,7 +47,7 @@
     "rust"
   ],
   "peerDependencies": {
-    "@tauri-apps/api": "^3.0.0-alpha.3"
+    "@tauri-apps/api": "^3.0.0-alpha.4"
   },
   "peerDependenciesMeta": {
     "@tauri-apps/api": {
