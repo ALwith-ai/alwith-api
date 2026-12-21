@@ -4,7 +4,7 @@ import { tmpdir } from "node:os"
 import { join } from "node:path"
 import { createInterface } from "node:readline"
 
-import { ProcessRuntimeClient, type ProcessRuntimeOptions } from "./node"
+import { ProcessRuntimeClient, type ProcessRuntimeOptions } from "./process-runtime-client"
 import { WebSocketRuntimeClient } from "./runtime/websocket-runtime-client"
 
 export type TestRuntimeOptions = Omit<ProcessRuntimeOptions, "journalRoot"> & {
@@ -99,7 +99,7 @@ export async function startTestRuntime(options: TestRuntimeOptions) {
           runtimeProcess.once("close", () => lines.close())
           lines.on("line", (line) => {
             try {
-              const value = JSON.parse(line)
+              const value = JSON.parse(line) as { type?: unknown; url?: unknown }
               if (value.type === "ready" && typeof value.url === "string") resolve(value.url)
             } catch {
               /* Runtime may print diagnostics before readiness. */

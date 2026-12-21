@@ -47,16 +47,23 @@ for (const transport of ["stdio", "ws"] as const) {
     })
     try {
       await runtime.client.start("mock", { engine: "mock", env: { CODEX_HOME: "/wrong-launch" } })
-      const state = JSON.parse(await runtime.client.version())
+      const state = JSON.parse(await runtime.client.version()) as {
+        home: string
+        originator?: string
+        managed: string
+        engines: { mock: { env: Record<string, string> } }
+        journal: string
+        launch: { env: Record<string, string> }
+      }
       expect(state.home).toBe(runtime.codexHome)
       expect(state.originator).toBeUndefined()
-      expect(state.managed.startsWith(runtime.directory + "/")).toBe(true)
+      expect(state.managed.startsWith(`${runtime.directory}/`)).toBe(true)
       expect(await readFile(state.managed, "utf8")).toBe("")
       expect(state.engines.mock.env.CODEX_APP_SERVER_MANAGED_CONFIG_PATH).toBe(state.managed)
       expect(state.launch.env.CODEX_APP_SERVER_MANAGED_CONFIG_PATH).toBe(state.managed)
       expect(state.engines.mock.env.CODEX_HOME).toBe(runtime.codexHome)
       expect(state.launch.env.CODEX_HOME).toBe(runtime.codexHome)
-      expect(state.journal.startsWith(runtime.directory + "/")).toBe(true)
+      expect(state.journal.startsWith(`${runtime.directory}/`)).toBe(true)
       expect(await readdir(runtime.codexHome)).toEqual([])
       expect(process.env.CODEX_HOME).toBe(original)
     } finally {
@@ -89,6 +96,6 @@ for (const transport of ["stdio", "ws"] as const) {
       startTestRuntime({ binary: join(fixtures, "missing"), engines: {}, transport, stderr: "ignore" })
     ).rejects.toThrow()
     const after = (await readdir(tmpdir())).filter((name) => name.startsWith("alwith-test-runtime-"))
-    expect(after.sort()).toEqual(before.sort())
+    expect(after.toSorted()).toEqual(before.toSorted())
   })
 }

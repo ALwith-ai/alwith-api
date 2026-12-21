@@ -35,7 +35,7 @@ const entrypoints = walk(src).filter(
     !/\.(test|spec)\./.test(file)
 )
 const built = await Bun.build({
-  entrypoints: entrypoints,
+  entrypoints,
   root: src,
   outdir: dist,
   naming: "[dir]/[name].[ext]",
