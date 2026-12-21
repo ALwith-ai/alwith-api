@@ -38,7 +38,11 @@ for (const transport of ["stdio", "ws"] as const) {
       binary: executable,
       transport,
       engines: { mock: { command: "unused", env: { CODEX_HOME: "/wrong-engine" } } },
-      env: { CODEX_HOME: "/wrong-process", CODEX_INTERNAL_ORIGINATOR_OVERRIDE: "wrong", CODEX_APP_SERVER_MANAGED_CONFIG_PATH: "/wrong-config" },
+      env: {
+        CODEX_HOME: "/wrong-process",
+        CODEX_INTERNAL_ORIGINATOR_OVERRIDE: "wrong",
+        CODEX_APP_SERVER_MANAGED_CONFIG_PATH: "/wrong-config"
+      },
       stderr: "ignore"
     })
     try {

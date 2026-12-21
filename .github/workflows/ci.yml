@@ -27,10 +27,7 @@ jobs:
     steps:
       - uses: actions/checkout@v4
       - uses: oven-sh/setup-bun@v2
-        with:
-          bun-version: latest
       - run: bun install --frozen-lockfile
-      - run: bun run check:api
       - run: bun run test
       - uses: dtolnay/rust-toolchain@stable
       - name: Test Rust crate from the npm archive

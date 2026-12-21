@@ -214,11 +214,7 @@ export abstract class FrameRuntimeClient<Launch = unknown> implements RuntimeCli
     return this.request("initialize", { agentId, info, capabilities })
   }
 
-  sessionNew(
-    agentId: string,
-    cwd: string,
-    mcpServers: unknown[] = []
-  ): Promise<RuntimeSessionResult> {
+  sessionNew(agentId: string, cwd: string, mcpServers: unknown[] = []): Promise<RuntimeSessionResult> {
     return this.request("sessionNew", { agentId, cwd, mcpServers })
   }
 
@@ -231,12 +227,7 @@ export abstract class FrameRuntimeClient<Launch = unknown> implements RuntimeCli
     return this.request("sessionLoad", { agentId, sessionId, cwd, mcpServers })
   }
 
-  sessionResume(
-    agentId: string,
-    sessionId: string,
-    cwd: string,
-    replayFrom?: unknown
-  ): Promise<RuntimeSessionResult> {
+  sessionResume(agentId: string, sessionId: string, cwd: string, replayFrom?: unknown): Promise<RuntimeSessionResult> {
     return this.request("sessionResume", { agentId, sessionId, cwd, replayFrom })
   }
 
@@ -249,11 +240,7 @@ export abstract class FrameRuntimeClient<Launch = unknown> implements RuntimeCli
     return this.request("sessionFork", { agentId, sessionId, cwd, mcpServers })
   }
 
-  prompt(
-    agentId: string,
-    sessionId: string,
-    prompt: unknown[]
-  ): Promise<RuntimePromptResult> {
+  prompt(agentId: string, sessionId: string, prompt: unknown[]): Promise<RuntimePromptResult> {
     return this.request("prompt", { agentId, sessionId, prompt })
   }
 

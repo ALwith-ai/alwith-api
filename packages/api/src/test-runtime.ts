@@ -71,10 +71,7 @@ export async function startTestRuntime(options: TestRuntimeOptions) {
       ALWITH_RUNTIME_ATTENTION: join(directory, "attention")
     }
     const engines = Object.fromEntries(
-      Object.entries(options.engines).map(([name, engine]) => [
-        name,
-        { ...engine, env: engineEnvironment(engine.env) }
-      ])
+      Object.entries(options.engines).map(([name, engine]) => [name, { ...engine, env: engineEnvironment(engine.env) }])
     )
     const journalRoot = join(directory, "journal")
     if (options.transport === "ws") {
