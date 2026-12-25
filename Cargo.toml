@@ -6,3 +6,6 @@ members = ["crates/api"]
 version = "0.6.5"
 edition = "2024"
 repository = "https://github.com/nyssance/alwith-api"
+
+[profile.release]
+trim-paths = "object"
