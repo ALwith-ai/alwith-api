@@ -95,6 +95,12 @@ export interface RuntimeExitPayload {
   agentId: string
 }
 
+/** The connection to an agent on another machine came or went; the agent and its sessions are untouched. */
+export interface RuntimeAgentLinkPayload {
+  agentId: string
+  connected: boolean
+}
+
 export interface RuntimeStderrPayload {
   agentId: string
   line: string
@@ -106,6 +112,8 @@ export interface RuntimeAgentInfo {
   provider: string
   model: string
   connection: string
+  /** For an agent on another machine, whether the connection to it is there right now; null for one of this machine. */
+  connected: boolean | null
   cpu: number
   memMb: number
   uptimeSecs: number
@@ -165,6 +173,7 @@ export interface RuntimePromptResult {
 export type RuntimeEvent =
   | ({ type: "inbound" } & RuntimeInboundPayload)
   | ({ type: "exit" } & RuntimeExitPayload)
+  | ({ type: "agentLink" } & RuntimeAgentLinkPayload)
   | ({ type: "stderr" } & RuntimeStderrPayload)
   | ({ type: "outbound" } & RuntimeOutbound)
   | { type: "lagged"; dropped: number }

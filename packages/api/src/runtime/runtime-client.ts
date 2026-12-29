@@ -2,6 +2,7 @@ import type {
   RuntimeAcpAgentRequest,
   RuntimeAcpNotification,
   RuntimeAgentInfo,
+  RuntimeAgentLinkPayload,
   RuntimeAttachInfo,
   RuntimeExitPayload,
   RuntimeGap,
@@ -53,6 +54,8 @@ export interface RuntimeClient<Launch = unknown> {
   ping(): Promise<void>
   onInbound(handler: (payload: RuntimeInboundPayload) => void): Promise<() => void>
   onExit(handler: (payload: RuntimeExitPayload) => void): Promise<() => void>
+  /** An agent on another machine became reachable or unreachable. What is sent meanwhile waits and goes out later. */
+  onAgentLink(handler: (payload: RuntimeAgentLinkPayload) => void): Promise<() => void>
   onStderr(handler: (payload: RuntimeStderrPayload) => void): Promise<() => void>
   onRunStates(handler: (sessions: SessionRunState[]) => void): Promise<() => void>
 

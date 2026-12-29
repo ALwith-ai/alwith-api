@@ -127,7 +127,7 @@ describe("WebSocketRuntimeClient", () => {
     await expect(request).resolves.toEqual([])
   })
 
-  test("dispatches batched lines, exit, stderr and runStates events", async () => {
+  test("dispatches batched lines, exit, agentLink, stderr and runStates events", async () => {
     stubWebSocket()
     const port = new WebSocketRuntimeClient("ws://127.0.0.1", "secret")
     const lines = mock()
@@ -138,16 +138,20 @@ describe("WebSocketRuntimeClient", () => {
     MemoryWebSocket.instance.open()
     await linesListener
     await port.onExit(exits)
+    const links = mock()
+    await port.onAgentLink(links)
     await port.onStderr(stderr)
     await port.onRunStates(runStates)
 
     MemoryWebSocket.instance.receive({ type: "inbound", agentId: "agent", lines: ["one", "two"] })
     MemoryWebSocket.instance.receive({ type: "exit", agentId: "agent" })
+    MemoryWebSocket.instance.receive({ type: "agentLink", agentId: "far", connected: false })
     MemoryWebSocket.instance.receive({ type: "stderr", agentId: "agent", line: "warn" })
     MemoryWebSocket.instance.receive({ type: "runStates", sessions: [] })
 
     expect(lines).toHaveBeenCalledWith({ agentId: "agent", lines: ["one", "two"] })
     expect(exits).toHaveBeenCalledWith({ agentId: "agent" })
+    expect(links).toHaveBeenCalledWith({ agentId: "far", connected: false })
     expect(stderr).toHaveBeenCalledWith({ agentId: "agent", line: "warn" })
     expect(runStates).toHaveBeenCalledWith([])
   })

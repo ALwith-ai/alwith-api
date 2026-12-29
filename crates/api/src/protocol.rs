@@ -169,7 +169,7 @@ pub struct AttachInfo {
     pub engine: String,
     /// The agent's most recently confirmed provider (startup config or a successful providers/set).
     /// attach does not spawn,
-    /// so the frontend uses this to mark the current provider (the provider identity sent
+    /// so the frontend uses this to mark the current provider (the _meta.alwith.providerId sent
     /// with every prompt depends on it).
     /// The registry holds no process metadata; filled by `Runtime::attach` (the only public exit).
     pub provider: String,
@@ -246,6 +246,13 @@ pub enum RuntimeEvent {
     /// so this event is unambiguous: receiving it means "my agent is gone".
     Exit {
         agent_id: String,
+    },
+    /// The connection to an agent on another machine came or went. The agent and its sessions are
+    /// untouched either way: what is sent meanwhile waits and goes out when the connection is back.
+    /// An agent of this machine never sends this.
+    AgentLink {
+        agent_id: String,
+        connected: bool,
     },
     RunStates {
         sessions: Vec<SessionRunState>,

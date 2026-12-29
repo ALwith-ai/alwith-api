@@ -5,6 +5,7 @@ import type {
   RuntimeAcpAgentRequest,
   RuntimeAcpNotification,
   RuntimeAgentInfo,
+  RuntimeAgentLinkPayload,
   RuntimeAttachInfo,
   RuntimeEvent,
   RuntimeExitPayload,
@@ -91,6 +92,7 @@ export abstract class FrameRuntimeClient<Launch = unknown> implements RuntimeCli
   private readonly pending = new Map<number, PendingRequest>()
   private readonly inboundHandlers = new Set<(payload: RuntimeInboundPayload) => void>()
   private readonly exitHandlers = new Set<(payload: RuntimeExitPayload) => void>()
+  private readonly agentLinkHandlers = new Set<(payload: RuntimeAgentLinkPayload) => void>()
   private readonly stderrHandlers = new Set<(payload: RuntimeStderrPayload) => void>()
   private readonly runStateHandlers = new Set<(sessions: SessionRunState[]) => void>()
   private readonly acpNotificationHandlers = new Set<(notification: RuntimeAcpNotification) => void>()
@@ -178,6 +180,12 @@ export abstract class FrameRuntimeClient<Launch = unknown> implements RuntimeCli
     this.exitHandlers.add(handler)
     await this.connectOrRetry()
     return () => this.exitHandlers.delete(handler)
+  }
+
+  async onAgentLink(handler: (payload: RuntimeAgentLinkPayload) => void): Promise<() => void> {
+    this.agentLinkHandlers.add(handler)
+    await this.connectOrRetry()
+    return () => this.agentLinkHandlers.delete(handler)
   }
 
   async onStderr(handler: (payload: RuntimeStderrPayload) => void): Promise<() => void> {
@@ -339,6 +347,7 @@ export abstract class FrameRuntimeClient<Launch = unknown> implements RuntimeCli
     return (
       this.inboundHandlers.size > 0 ||
       this.exitHandlers.size > 0 ||
+      this.agentLinkHandlers.size > 0 ||
       this.stderrHandlers.size > 0 ||
       this.runStateHandlers.size > 0 ||
       this.acpNotificationHandlers.size > 0 ||
@@ -378,6 +387,11 @@ export abstract class FrameRuntimeClient<Launch = unknown> implements RuntimeCli
           break
         case "exit":
           for (const handler of this.exitHandlers) handler({ agentId: message.agentId })
+          break
+        case "agentLink":
+          for (const handler of this.agentLinkHandlers) {
+            handler({ agentId: message.agentId, connected: message.connected })
+          }
           break
         case "stderr":
           for (const handler of this.stderrHandlers) handler({ agentId: message.agentId, line: message.line })
